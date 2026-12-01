@@ -1,0 +1,156 @@
+<title>DemoApp Teste 2.0</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* Report layout: header, summary (verdict counts + table), sections with one card per test point (checklist text quoted, verdict, screenshots on the right), bug list, notes. Print CSS keeps each card on one page. */
+:root{--bg:#f4f6f7;--surface:#ffffff;--fg:#1b2428;--muted:#56646b;--line:#d5dde1;--accent:#0b6b7c;--quote-bg:#eaf1f3;
+--ok:#1b7a3d;--ok-bg:#dff3e5;--parcial:#9a6200;--parcial-bg:#fdefcf;--falha:#b42318;--falha-bg:#fde3e0;--nt:#56646b;--nt-bg:#e4e9ec;--overlay:#0a1215e6}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#10171a;--surface:#182125;--fg:#e4eaed;--muted:#9aaab1;--line:#2b383e;--accent:#5cc3d6;--quote-bg:#1e2b30;
+--ok:#5fcf84;--ok-bg:#183a26;--parcial:#f0b64a;--parcial-bg:#43330f;--falha:#ff8a7d;--falha-bg:#47201c;--nt:#a3b1b8;--nt-bg:#2a363b;--overlay:#050a0cec;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10171a;--surface:#182125;--fg:#e4eaed;--muted:#9aaab1;--line:#2b383e;--accent:#5cc3d6;--quote-bg:#1e2b30;
+--ok:#5fcf84;--ok-bg:#183a26;--parcial:#f0b64a;--parcial-bg:#43330f;--falha:#ff8a7d;--falha-bg:#47201c;--nt:#a3b1b8;--nt-bg:#2a363b;--overlay:#050a0cec;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:Manrope,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.55;font-size:16px}
+h1,h2,h3{font-family:"Space Grotesk",Manrope,system-ui,sans-serif;line-height:1.2;margin:0;text-wrap:balance}
+.wrap{max-width:1000px;margin:0 auto;padding-block:28px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+a{color:var(--accent)}
+a:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+header h1{font-size:clamp(1.5rem,4vw,2.1rem)}
+.meta{color:var(--muted);margin:8px 0 0;font-size:.95rem;overflow-wrap:anywhere}
+.summary{margin-top:24px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px}
+.summary h2{font-size:1.15rem;margin-bottom:12px}
+.counts{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 16px;padding:0;list-style:none}
+.counts li{display:flex;align-items:baseline;gap:8px;padding:8px 14px;border-radius:10px;font-weight:600}
+.counts b{font-family:"Space Grotesk",sans-serif;font-size:1.6rem;font-variant-numeric:tabular-nums}
+.tblwrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.92rem}
+th,td{padding:6px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+thead th{color:var(--muted);font-weight:600}
+td .pill{white-space:nowrap}
+ol.bugs .pill.ok{background:var(--ok-bg);color:var(--ok);margin-right:6px}
+section{margin-top:40px}
+section>h2{font-size:1.4rem;margin-bottom:6px;scroll-margin-top:12px}
+.intro{color:var(--muted);margin:0 0 12px;max-width:75ch}
+.item{margin-top:16px;background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--nt);border-radius:12px;padding:14px 16px}
+.item.ok{border-left-color:var(--ok)}.item.parcial{border-left-color:var(--parcial)}.item.falha{border-left-color:var(--falha)}.item.nt{border-left-color:var(--nt)}
+.nt .pill,.counts .nt,td .pill.nt{background:var(--nt-bg);color:var(--nt)}
+td .pill.falha{background:var(--falha-bg);color:var(--falha)}
+.cols.noimg{grid-template-columns:minmax(0,1fr)}
+blockquote{margin:0 0 14px;padding:10px 14px;max-width:65ch;background:var(--quote-bg);border-left:3px solid var(--line);border-radius:6px;overflow-wrap:anywhere}
+blockquote strong{font-family:"Space Grotesk",sans-serif}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;align-items:start}
+.ans{min-width:0;grid-column:1;grid-row:1}
+.pics{grid-column:2;grid-row:1}
+.ans p{margin:8px 0 0;overflow-wrap:anywhere}
+.pill{display:inline-block;padding:2px 12px;border-radius:999px;font-size:.8rem;font-weight:700;letter-spacing:.03em;text-transform:uppercase}
+.ok .pill,.counts .ok,td .pill.ok{background:var(--ok-bg);color:var(--ok)}
+.parcial .pill,.counts .parcial,td .pill.parcial{background:var(--parcial-bg);color:var(--parcial)}
+.falha .pill,.counts .falha{background:var(--falha-bg);color:var(--falha)}
+.pics{display:flex;gap:10px;min-width:0;max-width:100%}
+.pics button{all:unset;cursor:zoom-in;flex:none;border-radius:12px}
+.pics button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.pics img{display:block;width:150px;height:auto;border-radius:12px;border:1px solid var(--line)}
+.pics img.wide{width:260px}
+dialog{border:0;padding:0;background:transparent;max-width:100vw;max-height:100vh;width:100vw;height:100vh;color:var(--fg)}
+dialog::backdrop{background:var(--overlay)}
+dialog .box{position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center;padding:16px;cursor:zoom-out}
+dialog img{max-height:92vh;max-width:100%;width:auto;height:auto;object-fit:contain;border-radius:12px;border:1px solid var(--line)}
+dialog .x{position:absolute;top:12px;right:12px;background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:999px;width:44px;height:44px;font-size:1.4rem;cursor:pointer}
+ol.bugs,ul.notes{padding-left:1.4em;margin:12px 0 0}ol.bugs li,ul.notes li{margin:6px 0;max-width:75ch}
+.muted{color:var(--muted)}
+@media (max-width:640px){
+ .cols{grid-template-columns:minmax(0,1fr)}
+ .pics{overflow-x:auto;padding-bottom:6px;grid-column:1;grid-row:2}
+ .pics img{width:140px}.pics img.wide{width:240px}
+}
+/* items with many screenshots: text on top, screenshots in a row below */
+.cols.many{grid-template-columns:minmax(0,1fr)}
+.cols.many .pics{grid-column:1;grid-row:2;flex-wrap:wrap}
+@page{size:A4;margin:12mm 12mm 14mm}
+@media print{
+ :root,:root[data-theme="dark"],:root:not([data-theme="light"]){--bg:#ffffff;--surface:#ffffff;--fg:#111a1e;--muted:#4a575d;--line:#c9d2d6;--accent:#0b6b7c;--quote-bg:#eef3f5;
+ --ok:#1b7a3d;--ok-bg:#dff3e5;--parcial:#8a5800;--parcial-bg:#fdefcf;--falha:#b42318;--falha-bg:#fde3e0;color-scheme:light}
+ *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ body{font-size:10.5pt;line-height:1.45;background:#ffffff}
+ .wrap{max-width:none;padding:0}
+ dialog{display:none!important}
+ a{color:inherit;text-decoration:none}
+ section{margin-top:14px}
+ section>h2{break-after:avoid;page-break-after:avoid;margin-bottom:4px}
+ .summary,.item,blockquote,.pics,.pics img,table,tr,ol.bugs li{break-inside:avoid;page-break-inside:avoid}
+ .item{margin-top:10px;padding:10px 12px;border-radius:8px;display:flow-root}
+ .cols,.cols.many{display:block}
+ .pics{display:flex;flex-wrap:wrap;gap:6px;overflow:visible;padding:0;float:right;margin:0 0 6px 12px}
+ .cols.many .pics{float:none;margin:8px 0 0}
+ .ans{overflow:hidden}
+ .pics img{width:38mm;max-height:80mm;object-fit:contain;border-radius:6px}
+ .pics img.wide{width:70mm}
+ blockquote{max-width:none;margin-bottom:8px;padding:6px 10px}
+}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+</style>
+<!--
+  Template: replace every DemoApp placeholder. One <section> per app area (or a single section for a fix list),
+  one <article class="item ok|parcial|falha|nt"> per test point. Screenshots go in img/ next to this file.
+  Use <div class="cols many"> for 3+ screenshots, <div class="cols noimg"> for none.
+-->
+<div class="wrap">
+<header>
+<h1>DemoApp 2.0: teste da versão Android</h1>
+<p class="meta">Data do teste: AAAA-MM-DD · Build 200 (versão 2.0)</p>
+<p class="meta">Ambiente: &lt;modelo do aparelho&gt; (Android &lt;n&gt;, &lt;largura&gt;×&lt;altura&gt;), testado por depuração USB (adb).</p>
+<p class="meta">Contas de teste: Usuário Teste QA 1, Usuário B Teste QA 1 e Admin Teste QA 1, confirmadas pelo e-mail.</p>
+</header>
+
+<div class="summary"><h2>Resumo</h2>
+<ul class="counts"><li class="ok"><b>1</b> OK</li><li class="parcial"><b>1</b> Parcial</li><li class="falha"><b>1</b> Falha</li><li class="nt"><b>1</b> Não testado</li></ul>
+<div class="tblwrap"><table><thead><tr><th>Ponto</th><th>Resultado</th><th>O que falta</th></tr></thead><tbody>
+<tr><td>1.1 Login</td><td><span class="pill ok">OK</span></td><td>—</td></tr>
+<tr><td>1.2 Cadastro</td><td><span class="pill parcial">Parcial</span></td><td>Botão &quot;Continuar&quot; atrás da barra do Android</td></tr>
+<tr><td>2.1 Publicar foto</td><td><span class="pill falha">Falha</span></td><td>Erro ao enviar imagem</td></tr>
+<tr><td>2.2 Modo tablet</td><td><span class="pill nt">Não testado</span></td><td>Sem tablet disponível</td></tr>
+</tbody></table></div></div>
+
+<section id="s1"><h2>1. Acesso</h2>
+<article class="item ok"><blockquote><strong>1.1 Login</strong>: entrar com e-mail e senha; o app abre na Home.</blockquote>
+<div class="cols">
+<div class="pics"><button type="button" aria-label="Ampliar Home após login"><img src="img/t1-login.jpg" alt="Home logo após o login" loading="lazy"></button></div>
+<div class="ans"><span class="pill">OK</span><p>O que aconteceu, citando o texto da tela entre aspas: &quot;Bem-vindo de volta&quot; → Home.</p></div>
+</div></article>
+<article class="item parcial"><blockquote><strong>1.2 Cadastro</strong>: criar conta nova; todos os botões visíveis.</blockquote>
+<div class="cols">
+<div class="pics"><button type="button" aria-label="Ampliar passo 2 do cadastro"><img src="img/t2-cadastro.jpg" alt="Passo 2 do cadastro" loading="lazy"></button></div>
+<div class="ans"><span class="pill">Parcial</span><p><b>Parte que funciona:</b> …</p><p><b>Parte que falha:</b> …</p></div>
+</div></article>
+</section>
+
+<section id="s2"><h2>2. Conteúdo</h2>
+<article class="item falha"><blockquote><strong>2.1 Publicar foto</strong>: escolher uma imagem da galeria e publicar.</blockquote>
+<div class="cols many">
+<div class="pics"><button type="button" aria-label="Ampliar seleção"><img src="img/t3-a.jpg" alt="Seleção da imagem" loading="lazy"></button><button type="button" aria-label="Ampliar envio"><img src="img/t3-b.jpg" alt="Enviando" loading="lazy"></button><button type="button" aria-label="Ampliar erro"><img src="img/t3-c.jpg" alt="Mensagem de erro" loading="lazy"></button></div>
+<div class="ans"><span class="pill">Falha</span><p>Passos, o erro exato e o arquivo usado (qa-image.jpg, gerado para o teste).</p></div>
+</div></article>
+<article class="item nt"><blockquote><strong>2.2 Modo tablet</strong>: layout em coluna centralizada.</blockquote>
+<div class="cols noimg">
+<div class="ans"><span class="pill">Não testado</span><p>Motivo: teste feito só em celular.</p></div>
+</div></article>
+</section>
+
+<section id="corrigir"><h2>Para corrigir</h2><ol class="bugs">
+<li>Problema, onde aparece e como reproduzir (ponto 1.2).</li>
+<li><span class="pill ok">Corrigido pela equipe</span> Problema corrigido depois, com a data em que foi reconferido.</li>
+</ol></section>
+
+<section><h2>Observações</h2>
+<p class="intro">Achados menores (acessibilidade, formatação de números, textos) e os dados de teste deixados no app.</p>
+</section>
+</div>
+<dialog id="lb" aria-label="Imagem ampliada"><div class="box"><img alt=""><button type="button" class="x" aria-label="Fechar">&times;</button></div></dialog>
+<script>
+(function(){var lb=document.getElementById('lb'),im=lb.querySelector('img');
+document.querySelectorAll('.pics button').forEach(function(b){b.addEventListener('click',function(){var t=b.querySelector('img');im.src=t.src;im.alt=t.alt;lb.showModal();});});
+lb.addEventListener('click',function(){lb.close();});
+lb.addEventListener('close',function(){im.removeAttribute('src');});})();
+</script>
+
